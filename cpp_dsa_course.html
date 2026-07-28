@@ -1,0 +1,1099 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+
+.course-wrap { padding: 1rem 0; }
+
+.hero { text-align: center; padding: 2rem 1rem 1.5rem; border-bottom: 0.5px solid var(--border); margin-bottom: 1.5rem; }
+.hero-badge { display: inline-block; background: #E6F1FB; color: #185FA5; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; margin-bottom: 0.75rem; letter-spacing: 0.04em; }
+.hero h1 { font-size: 22px; font-weight: 500; color: var(--text-primary); margin-bottom: 0.4rem; }
+.hero p { font-size: 14px; color: var(--text-secondary); }
+.progress-bar-wrap { max-width: 320px; margin: 1rem auto 0; }
+.progress-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-secondary); margin-bottom: 5px; }
+.progress-track { height: 5px; background: var(--surface-1); border-radius: 3px; }
+.progress-fill { height: 5px; background: #378ADD; border-radius: 3px; width: 0%; transition: width 0.6s ease; }
+
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; margin-bottom: 1.5rem; padding: 0 0.5rem; }
+.topic-pill { padding: 8px 12px; border-radius: var(--radius); border: 0.5px solid var(--border); background: var(--surface-2); cursor: pointer; font-size: 13px; color: var(--text-primary); display: flex; align-items: center; gap: 8px; transition: border-color 0.15s, background 0.15s; user-select: none; }
+.topic-pill:hover { border-color: var(--border-strong); background: var(--surface-1); }
+.topic-pill.active { border-color: #378ADD; background: #E6F1FB; color: #185FA5; }
+.topic-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: #B5D4F4; flex-shrink: 0; }
+.topic-pill.active .dot { background: #378ADD; }
+.topic-pill .done-mark { margin-left: auto; font-size: 11px; color: #3B6D11; display: none; }
+.topic-pill.done .done-mark { display: block; }
+.topic-pill.done .dot { background: #639922; }
+
+.content-panel { background: var(--surface-2); border: 0.5px solid var(--border); border-radius: 12px; overflow: hidden; }
+
+.panel-header { padding: 1rem 1.25rem 0.75rem; border-bottom: 0.5px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.panel-icon { width: 36px; height: 36px; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.panel-title { font-size: 16px; font-weight: 500; color: var(--text-primary); }
+.panel-sub { font-size: 12px; color: var(--text-secondary); margin-top: 1px; }
+
+.tabs { display: flex; gap: 0; border-bottom: 0.5px solid var(--border); padding: 0 1.25rem; }
+.tab { padding: 8px 14px; font-size: 13px; color: var(--text-secondary); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -0.5px; transition: color 0.15s; }
+.tab.active { color: #185FA5; border-bottom-color: #378ADD; }
+.tab:hover:not(.active) { color: var(--text-primary); }
+
+.panel-body { padding: 1.25rem; }
+
+.concept-section { display: none; }
+.concept-section.active { display: block; }
+
+.concept-text { font-size: 14px; line-height: 1.7; color: var(--text-primary); margin-bottom: 1rem; }
+.concept-text code { font-family: var(--font-mono); font-size: 12px; background: var(--surface-1); padding: 1px 5px; border-radius: 4px; color: #185FA5; }
+
+.viz-box { background: var(--surface-1); border-radius: var(--radius); border: 0.5px solid var(--border); padding: 1rem; margin-bottom: 1rem; }
+.viz-title { font-size: 11px; font-weight: 500; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 0.75rem; }
+
+.array-row { display: flex; gap: 4px; align-items: flex-end; flex-wrap: wrap; }
+.array-cell { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.cell-val { width: 36px; height: 36px; border-radius: 6px; border: 0.5px solid var(--border-strong); background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 13px; font-weight: 500; color: var(--text-primary); transition: background 0.2s, border-color 0.2s, transform 0.2s; }
+.cell-idx { font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); }
+.cell-val.highlight { background: #E6F1FB; border-color: #378ADD; color: #185FA5; transform: scale(1.1); }
+.cell-val.found { background: #EAF3DE; border-color: #639922; color: #3B6D11; }
+.cell-val.pivot { background: #FAEEDA; border-color: #BA7517; color: #854F0B; }
+
+.code-block { font-family: var(--font-mono); font-size: 12px; line-height: 1.7; background: #1e1e2e; color: #cdd6f4; border-radius: var(--radius); padding: 1rem; overflow-x: auto; white-space: pre; margin-bottom: 1rem; }
+.kw { color: #cba6f7; } .fn { color: #89b4fa; } .cm { color: #6c7086; } .st { color: #a6e3a1; } .nm { color: #fab387; }
+
+.lc-problems { display: flex; flex-direction: column; gap: 6px; }
+.lc-card { padding: 8px 12px; border-radius: var(--radius); border: 0.5px solid var(--border); background: var(--surface-1); display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.lc-badge { font-size: 10px; font-weight: 500; padding: 2px 7px; border-radius: 20px; flex-shrink: 0; }
+.easy { background: #EAF3DE; color: #3B6D11; }
+.medium { background: #FAEEDA; color: #854F0B; }
+.hard { background: #FCEBEB; color: #A32D2D; }
+.lc-num { font-family: var(--font-mono); color: var(--text-muted); font-size: 11px; min-width: 30px; }
+.lc-name { color: var(--text-primary); flex: 1; }
+.lc-link { font-size: 11px; color: #185FA5; cursor: pointer; }
+.lc-link:hover { text-decoration: underline; }
+
+.sim-row { display: flex; align-items: center; gap: 8px; margin-bottom: 0.75rem; flex-wrap: wrap; }
+.sim-btn { padding: 5px 14px; font-size: 12px; border: 0.5px solid var(--border-strong); border-radius: var(--radius); background: var(--surface-2); cursor: pointer; color: var(--text-primary); }
+.sim-btn:hover { background: var(--surface-1); }
+.sim-btn.primary { background: #185FA5; color: white; border-color: transparent; }
+.sim-btn.primary:hover { background: #0C447C; }
+.sim-step-info { font-size: 12px; color: var(--text-secondary); font-family: var(--font-mono); }
+
+.stack-viz { display: flex; flex-direction: column-reverse; gap: 4px; width: 120px; }
+.stack-item { background: #E6F1FB; border: 0.5px solid #B5D4F4; color: #185FA5; border-radius: 4px; padding: 5px 10px; font-family: var(--font-mono); font-size: 13px; text-align: center; transition: all 0.3s; }
+.stack-base { border: 0.5px dashed var(--border-strong); color: var(--text-muted); border-radius: 4px; padding: 5px 10px; font-size: 11px; text-align: center; }
+
+.pointer-row { display: flex; gap: 6px; align-items: flex-end; position: relative; }
+.ptr-label { font-size: 10px; color: #185FA5; font-weight: 500; margin-bottom: 2px; text-align: center; }
+.ptr-arrow { width: 36px; display: flex; flex-direction: column; align-items: center; }
+
+.tree-svg { display: block; overflow: visible; }
+
+.window-viz { display: flex; gap: 4px; align-items: flex-end; flex-wrap: nowrap; overflow-x: auto; }
+.w-cell { width: 34px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.w-val { width: 34px; height: 34px; border-radius: 6px; border: 0.5px solid var(--border-strong); background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--text-primary); transition: all 0.25s; }
+.w-val.in-window { background: #E6F1FB; border-color: #378ADD; color: #185FA5; }
+.w-idx { font-size: 10px; color: var(--text-muted); font-family: var(--font-mono); }
+
+.hash-viz { display: grid; grid-template-columns: auto 1fr; gap: 4px 10px; font-family: var(--font-mono); font-size: 12px; align-items: center; }
+.hash-key { background: #FAEEDA; color: #854F0B; padding: 3px 8px; border-radius: 4px; text-align: center; }
+.hash-val { background: var(--surface-1); color: var(--text-primary); padding: 3px 8px; border-radius: 4px; border: 0.5px solid var(--border); }
+.hash-arrow { color: var(--text-muted); font-size: 14px; }
+
+.bit-row { display: flex; gap: 3px; align-items: center; flex-wrap: wrap; }
+.bit { width: 28px; height: 28px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 13px; font-weight: 500; border: 0.5px solid var(--border-strong); transition: background 0.2s; }
+.bit-1 { background: #E6F1FB; color: #185FA5; border-color: #B5D4F4; }
+.bit-0 { background: var(--surface-1); color: var(--text-muted); }
+.bit-label { font-size: 11px; color: var(--text-secondary); margin-left: 8px; font-family: var(--font-mono); }
+
+.heap-tree { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.heap-level { display: flex; gap: 8px; justify-content: center; }
+.heap-node { width: 38px; height: 38px; border-radius: 50%; background: #EEEDFE; border: 0.5px solid #AFA9EC; color: #3C3489; font-family: var(--font-mono); font-size: 13px; font-weight: 500; display: flex; align-items: center; justify-content: center; transition: all 0.3s; }
+.heap-node.root-node { background: #534AB7; color: white; border-color: #3C3489; }
+
+.nav-footer { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1.25rem; border-top: 0.5px solid var(--border); margin-top: 0.5rem; }
+.nav-btn { padding: 6px 16px; font-size: 13px; border: 0.5px solid var(--border-strong); border-radius: var(--radius); background: var(--surface-2); cursor: pointer; color: var(--text-primary); transition: all 0.15s; }
+.nav-btn:hover:not(:disabled) { background: var(--surface-1); }
+.nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+.nav-btn.next { background: #185FA5; color: white; border-color: transparent; }
+.nav-btn.next:hover { background: #0C447C; }
+.mark-done { padding: 6px 16px; font-size: 12px; border: 0.5px solid #639922; border-radius: var(--radius); background: transparent; cursor: pointer; color: #3B6D11; transition: all 0.15s; }
+.mark-done:hover { background: #EAF3DE; }
+.mark-done.marked { background: #EAF3DE; }
+</style>
+
+<h2 class="sr-only">C++ DSA Course — interactive learning tool with 14 topics, code examples, visualizations, and LeetCode problems</h2>
+
+<div class="course-wrap">
+  <div class="hero">
+    <div class="hero-badge">C++ · Data Structures & Algorithms</div>
+    <h1>Master DSA in C++</h1>
+    <p>14 core topics · visualizations · LeetCode problems</p>
+    <div class="progress-bar-wrap">
+      <div class="progress-label"><span>Progress</span><span id="prog-text">0 / 14 topics</span></div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill"></div></div>
+    </div>
+  </div>
+
+  <div class="topic-grid" id="topicGrid"></div>
+
+  <div class="content-panel" id="contentPanel">
+    <div class="panel-header">
+      <div class="panel-icon" id="panelIcon"></div>
+      <div>
+        <div class="panel-title" id="panelTitle"></div>
+        <div class="panel-sub" id="panelSub"></div>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('concept')">Concept</div>
+      <div class="tab" onclick="switchTab('code')">C++ Code</div>
+      <div class="tab" onclick="switchTab('leetcode')">LeetCode</div>
+    </div>
+    <div class="panel-body">
+      <div class="concept-section active" id="tab-concept"></div>
+      <div class="concept-section" id="tab-code"></div>
+      <div class="concept-section" id="tab-leetcode"></div>
+    </div>
+    <div class="nav-footer">
+      <button class="nav-btn" id="prevBtn" onclick="navigate(-1)">← Previous</button>
+      <button class="mark-done" id="markBtn" onclick="markDone()">Mark as done</button>
+      <button class="nav-btn next" id="nextBtn" onclick="navigate(1)">Next →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const topics = [
+  {
+    id: 0, name: "Programming Fundamentals", icon: "⚙️", color: "#534AB7",
+    sub: "Variables, control flow, functions, pointers",
+    concept: `<div class="concept-text">C++ is a statically-typed, compiled language that gives you <code>direct memory control</code>. Every variable has a type known at compile time, and you manage memory explicitly with <code>new</code>/<code>delete</code>.</div>
+<div class="concept-text">Key pillars: variables & types, control flow (<code>if/else</code>, <code>for</code>, <code>while</code>), functions, pointers & references, and <code>STL</code> containers.</div>
+<div class="viz-box">
+  <div class="viz-title">Memory model — stack vs heap</div>
+  <svg width="100%" height="100" viewBox="0 0 380 100" class="tree-svg">
+    <rect x="10" y="10" width="160" height="80" rx="8" fill="#EEEDFE" stroke="#AFA9EC" stroke-width="0.5"/>
+    <text x="90" y="32" text-anchor="middle" font-size="11" font-weight="500" fill="#3C3489">Stack</text>
+    <text x="90" y="50" text-anchor="middle" font-size="10" fill="#534AB7">int x = 5;</text>
+    <text x="90" y="65" text-anchor="middle" font-size="10" fill="#534AB7">char c = 'A';</text>
+    <text x="90" y="80" text-anchor="middle" font-size="9" fill="#7F77DD">auto-managed ✓</text>
+    <rect x="210" y="10" width="160" height="80" rx="8" fill="#E1F5EE" stroke="#9FE1CB" stroke-width="0.5"/>
+    <text x="290" y="32" text-anchor="middle" font-size="11" font-weight="500" fill="#085041">Heap</text>
+    <text x="290" y="50" text-anchor="middle" font-size="10" fill="#0F6E56">int* p = new int(5);</text>
+    <text x="290" y="65" text-anchor="middle" font-size="10" fill="#0F6E56">delete p;</text>
+    <text x="290" y="80" text-anchor="middle" font-size="9" fill="#1D9E75">manual management</text>
+  </svg>
+</div>`,
+    code: `<div class="code-block"><span class="cm">// C++ Fundamentals</span>
+<span class="kw">#include</span> <span class="st">&lt;iostream&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="kw">int</span> <span class="fn">add</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) { <span class="kw">return</span> a + b; }
+
+<span class="kw">int</span> <span class="fn">main</span>() {
+    <span class="cm">// Variables & types</span>
+    <span class="kw">int</span> x = <span class="nm">10</span>;
+    <span class="kw">double</span> pi = <span class="nm">3.14</span>;
+    <span class="kw">string</span> name = <span class="st">"Alice"</span>;
+
+    <span class="cm">// Pointers & references</span>
+    <span class="kw">int</span>* ptr = &amp;x;   <span class="cm">// pointer</span>
+    <span class="kw">int</span>&amp; ref = x;   <span class="cm">// reference</span>
+    *ptr = <span class="nm">20</span>;      <span class="cm">// dereference</span>
+
+    <span class="cm">// Loops</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">5</span>; i++) cout &lt;&lt; i &lt;&lt; <span class="st">" "</span>;
+
+    cout &lt;&lt; add(<span class="nm">3</span>, <span class="nm">4</span>); <span class="cm">// 7</span>
+}</div>`,
+    lc: [["Easy","1","Two Sum"],["Easy","412","Fizz Buzz"],["Easy","66","Plus One"],["Medium","50","Pow(x, n)"]]
+  },
+  {
+    id: 1, name: "Mathematics", icon: "🔢", color: "#185FA5",
+    sub: "GCD, primes, modular arithmetic, combinatorics",
+    concept: `<div class="concept-text">Math is the backbone of competitive programming. Core topics: <code>GCD/LCM</code> (Euclidean algorithm), prime sieve, modular arithmetic, and fast exponentiation.</div>
+<div class="viz-box">
+  <div class="viz-title">Euclidean GCD — step by step</div>
+  <svg width="100%" height="80" viewBox="0 0 380 80">
+    <g id="gcd-steps">
+      <rect x="5" y="20" width="70" height="40" rx="6" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
+      <text x="40" y="38" text-anchor="middle" font-size="11" fill="#185FA5">gcd(48,18)</text>
+      <text x="40" y="54" text-anchor="middle" font-size="10" fill="#378ADD">48 % 18 = 12</text>
+      <text x="83" y="43" font-size="14" fill="#B5D4F4">→</text>
+      <rect x="95" y="20" width="70" height="40" rx="6" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
+      <text x="130" y="38" text-anchor="middle" font-size="11" fill="#185FA5">gcd(18,12)</text>
+      <text x="130" y="54" text-anchor="middle" font-size="10" fill="#378ADD">18 % 12 = 6</text>
+      <text x="173" y="43" font-size="14" fill="#B5D4F4">→</text>
+      <rect x="185" y="20" width="70" height="40" rx="6" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
+      <text x="220" y="38" text-anchor="middle" font-size="11" fill="#185FA5">gcd(12,6)</text>
+      <text x="220" y="54" text-anchor="middle" font-size="10" fill="#378ADD">12 % 6 = 0</text>
+      <text x="263" y="43" font-size="14" fill="#B5D4F4">→</text>
+      <rect x="275" y="20" width="60" height="40" rx="6" fill="#EAF3DE" stroke="#C0DD97" stroke-width="0.5"/>
+      <text x="305" y="38" text-anchor="middle" font-size="12" font-weight="500" fill="#3B6D11">GCD = 6</text>
+      <text x="305" y="54" text-anchor="middle" font-size="10" fill="#639922">✓ done</text>
+    </g>
+  </svg>
+</div>`,
+    code: `<div class="code-block"><span class="cm">// Math essentials in C++</span>
+<span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// GCD (Euclidean) — O(log min(a,b))</span>
+<span class="kw">int</span> <span class="fn">gcd</span>(<span class="kw">int</span> a, <span class="kw">int</span> b) {
+    <span class="kw">return</span> b == <span class="nm">0</span> ? a : <span class="fn">gcd</span>(b, a % b);
+}
+
+<span class="cm">// Sieve of Eratosthenes — O(n log log n)</span>
+vector&lt;<span class="kw">bool</span>&gt; <span class="fn">sieve</span>(<span class="kw">int</span> n) {
+    vector&lt;<span class="kw">bool</span>&gt; prime(n+<span class="nm">1</span>, <span class="kw">true</span>);
+    prime[<span class="nm">0</span>] = prime[<span class="nm">1</span>] = <span class="kw">false</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">2</span>; i*i &lt;= n; i++)
+        <span class="kw">if</span> (prime[i])
+            <span class="kw">for</span> (<span class="kw">int</span> j = i*i; j &lt;= n; j += i)
+                prime[j] = <span class="kw">false</span>;
+    <span class="kw">return</span> prime;
+}
+
+<span class="cm">// Fast power mod — O(log exp)</span>
+<span class="kw">long long</span> <span class="fn">powmod</span>(<span class="kw">long long</span> b, <span class="kw">long long</span> e, <span class="kw">long long</span> m) {
+    <span class="kw">long long</span> r = <span class="nm">1</span>;
+    <span class="kw">while</span> (e &gt; <span class="nm">0</span>) {
+        <span class="kw">if</span> (e &amp; <span class="nm">1</span>) r = r * b % m;
+        b = b * b % m; e &gt;&gt;= <span class="nm">1</span>;
+    }
+    <span class="kw">return</span> r;
+}</div>`,
+    lc: [["Easy","204","Count Primes"],["Medium","372","Super Pow"],["Medium","858","Mirror Reflection"],["Hard","878","Nth Magical Number"]]
+  },
+  {
+    id: 2, name: "Strings", icon: "🔤", color: "#0F6E56",
+    sub: "Manipulation, pattern matching, KMP",
+    concept: `<div class="concept-text">Strings in C++ are <code>std::string</code> objects (or <code>char[]</code> arrays). Key operations: substring, find, reverse, comparison. For pattern matching, <code>KMP</code> achieves O(n+m) time.</div>
+<div class="viz-box">
+  <div class="viz-title">String operations — sliding over characters</div>
+  <svg width="100%" height="90" viewBox="0 0 360 90">
+    <text x="10" y="18" font-size="11" fill="#6c7086">text:</text>
+    ${[..."ABCABCABC"].map((c,i)=>`
+      <rect x="${40+i*30}" y="5" width="26" height="26" rx="4" fill="${c==='A'||c==='B'||c==='C'?'#E6F1FB':'#f0f0f0'}" stroke="#B5D4F4" stroke-width="0.5"/>
+      <text x="${53+i*30}" y="23" text-anchor="middle" font-size="13" font-weight="500" fill="#185FA5">${c}</text>
+      <text x="${53+i*30}" y="43" text-anchor="middle" font-size="9" fill="#6c7086">${i}</text>`).join('')}
+    <text x="10" y="68" font-size="11" fill="#6c7086">pattern:</text>
+    ${[..."ABC"].map((c,i)=>`
+      <rect x="${40+i*30}" y="55" width="26" height="26" rx="4" fill="#EAF3DE" stroke="#C0DD97" stroke-width="0.5"/>
+      <text x="${53+i*30}" y="73" text-anchor="middle" font-size="13" font-weight="500" fill="#3B6D11">${c}</text>`).join('')}
+    <text x="135" y="72" font-size="11" fill="#639922">← match at index 0!</text>
+  </svg>
+</div>`,
+    code: `<div class="code-block"><span class="cm">// String techniques in C++</span>
+<span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// Reverse & palindrome check</span>
+<span class="kw">bool</span> <span class="fn">isPalin</span>(string s) {
+    <span class="kw">int</span> l = <span class="nm">0</span>, r = s.size()-<span class="nm">1</span>;
+    <span class="kw">while</span> (l &lt; r) <span class="kw">if</span> (s[l++] != s[r--]) <span class="kw">return false</span>;
+    <span class="kw">return true</span>;
+}
+
+<span class="cm">// KMP pattern match — O(n+m)</span>
+vector&lt;<span class="kw">int</span>&gt; <span class="fn">kmpSearch</span>(string text, string pat) {
+    <span class="kw">int</span> n = text.size(), m = pat.size();
+    vector&lt;<span class="kw">int</span>&gt; lps(m, <span class="nm">0</span>), matches;
+    <span class="cm">// build lps array</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i=<span class="nm">1</span>,j=<span class="nm">0</span>; i&lt;m; i++) {
+        <span class="kw">while</span>(j&amp;&amp;pat[i]!=pat[j]) j=lps[j-<span class="nm">1</span>];
+        <span class="kw">if</span>(pat[i]==pat[j]) j++;
+        lps[i]=j;
+    }
+    <span class="kw">for</span> (<span class="kw">int</span> i=<span class="nm">0</span>,j=<span class="nm">0</span>; i&lt;n; i++) {
+        <span class="kw">while</span>(j&amp;&amp;text[i]!=pat[j]) j=lps[j-<span class="nm">1</span>];
+        <span class="kw">if</span>(text[i]==pat[j]) j++;
+        <span class="kw">if</span>(j==m){ matches.push_back(i-m+<span class="nm">1</span>); j=lps[j-<span class="nm">1</span>]; }
+    }
+    <span class="kw">return</span> matches;
+}</div>`,
+    lc: [["Easy","125","Valid Palindrome"],["Medium","3","Longest Substring Without Repeating"],["Medium","5","Longest Palindromic Substring"],["Hard","76","Minimum Window Substring"]]
+  },
+  {
+    id: 3, name: "Arrays", icon: "📦", color: "#185FA5",
+    sub: "Traversal, in-place manipulation, subarrays",
+    concept: `<div class="concept-text">Arrays are contiguous memory blocks. Key patterns: <code>in-place reversal</code>, <code>partition</code>, <code>Dutch National Flag</code>, and <code>Kadane's algorithm</code> for max subarray.</div>
+<div class="viz-box">
+  <div class="viz-title">Interactive — click to highlight cells</div>
+  <div class="array-row" id="arrViz"></div>
+</div>
+<div class="sim-row">
+  <button class="sim-btn primary" onclick="simKadane()">Run Kadane's</button>
+  <button class="sim-btn" onclick="resetArr()">Reset</button>
+  <span class="sim-step-info" id="arrInfo">Click to explore max subarray</span>
+</div>`,
+    code: `<div class="code-block"><span class="cm">// Array techniques</span>
+<span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// Kadane's — max subarray O(n)</span>
+<span class="kw">int</span> <span class="fn">maxSubarray</span>(vector&lt;<span class="kw">int</span>&gt;&amp; a) {
+    <span class="kw">int</span> maxS = a[<span class="nm">0</span>], cur = a[<span class="nm">0</span>];
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">1</span>; i &lt; a.size(); i++) {
+        cur = max(a[i], cur + a[i]);
+        maxS = max(maxS, cur);
+    }
+    <span class="kw">return</span> maxS;
+}
+
+<span class="cm">// Dutch National Flag — 3-way partition</span>
+<span class="kw">void</span> <span class="fn">sort012</span>(vector&lt;<span class="kw">int</span>&gt;&amp; a) {
+    <span class="kw">int</span> lo=<span class="nm">0</span>, mid=<span class="nm">0</span>, hi=a.size()-<span class="nm">1</span>;
+    <span class="kw">while</span>(mid &lt;= hi) {
+        <span class="kw">if</span>(a[mid]==<span class="nm">0</span>) swap(a[lo++],a[mid++]);
+        <span class="kw">else if</span>(a[mid]==<span class="nm">1</span>) mid++;
+        <span class="kw">else</span> swap(a[mid],a[hi--]);
+    }
+}</div>`,
+    lc: [["Easy","53","Maximum Subarray"],["Easy","283","Move Zeroes"],["Medium","75","Sort Colors"],["Medium","238","Product of Array Except Self"]]
+  },
+  {
+    id: 4, name: "Searching & Sorting", icon: "🔍", color: "#854F0B",
+    sub: "Binary search, merge sort, quick sort",
+    concept: `<div class="concept-text">Sorting is O(n log n) with merge/quick sort. Searching a sorted array is O(log n) with <code>binary search</code> — one of the most powerful and frequently tested algorithms.</div>
+<div class="viz-box">
+  <div class="viz-title">Binary search — watch it narrow down</div>
+  <div class="array-row" id="bsViz"></div>
+</div>
+<div class="sim-row">
+  <button class="sim-btn primary" onclick="runBS()">Search for 47</button>
+  <button class="sim-btn" onclick="resetBS()">Reset</button>
+  <span class="sim-step-info" id="bsInfo">→ step through binary search</span>
+</div>`,
+    code: `<div class="code-block"><span class="cm">// Searching & Sorting</span>
+<span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// Binary search — O(log n)</span>
+<span class="kw">int</span> <span class="fn">binarySearch</span>(vector&lt;<span class="kw">int</span>&gt;&amp; a, <span class="kw">int</span> target) {
+    <span class="kw">int</span> lo = <span class="nm">0</span>, hi = a.size() - <span class="nm">1</span>;
+    <span class="kw">while</span> (lo &lt;= hi) {
+        <span class="kw">int</span> mid = lo + (hi - lo) / <span class="nm">2</span>;
+        <span class="kw">if</span> (a[mid] == target) <span class="kw">return</span> mid;
+        <span class="kw">if</span> (a[mid] &lt; target) lo = mid + <span class="nm">1</span>;
+        <span class="kw">else</span> hi = mid - <span class="nm">1</span>;
+    }
+    <span class="kw">return</span> -<span class="nm">1</span>;
+}
+
+<span class="cm">// Merge sort — O(n log n) stable</span>
+<span class="kw">void</span> <span class="fn">merge</span>(vector&lt;<span class="kw">int</span>&gt;&amp; a, <span class="kw">int</span> l, <span class="kw">int</span> m, <span class="kw">int</span> r) {
+    vector&lt;<span class="kw">int</span>&gt; L(a.begin()+l, a.begin()+m+<span class="nm">1</span>);
+    vector&lt;<span class="kw">int</span>&gt; R(a.begin()+m+<span class="nm">1</span>, a.begin()+r+<span class="nm">1</span>);
+    <span class="kw">int</span> i=<span class="nm">0</span>,j=<span class="nm">0</span>,k=l;
+    <span class="kw">while</span>(i&lt;L.size()&amp;&amp;j&lt;R.size())
+        a[k++] = L[i]&lt;=R[j] ? L[i++] : R[j++];
+    <span class="kw">while</span>(i&lt;L.size()) a[k++]=L[i++];
+    <span class="kw">while</span>(j&lt;R.size()) a[k++]=R[j++];
+}</div>`,
+    lc: [["Easy","704","Binary Search"],["Medium","34","Find First and Last Position"],["Medium","33","Search in Rotated Sorted Array"],["Hard","4","Median of Two Sorted Arrays"]]
+  },
+  {
+    id: 5, name: "Prefix Sum", icon: "∑", color: "#534AB7",
+    sub: "Range queries in O(1) after O(n) build",
+    concept: `<div class="concept-text">Prefix sums let you answer range sum queries in O(1). Build a <code>prefix[]</code> array where <code>prefix[i] = prefix[i-1] + arr[i]</code>. Then sum(l,r) = prefix[r] - prefix[l-1].</div>
+<div class="viz-box">
+  <div class="viz-title">Prefix sum build — hover to see range query</div>
+  <svg width="100%" height="110" viewBox="0 0 360 110">
+    <text x="5" y="15" font-size="10" fill="#6c7086">arr:</text>
+    ${[3,1,4,1,5,9,2,6].map((v,i)=>`
+      <rect x="${30+i*40}" y="5" width="34" height="28" rx="4" fill="#EEEDFE" stroke="#AFA9EC" stroke-width="0.5"/>
+      <text x="${47+i*40}" y="24" text-anchor="middle" font-size="13" font-weight="500" fill="#3C3489">${v}</text>`).join('')}
+    <text x="5" y="70" font-size="10" fill="#6c7086">pfx:</text>
+    ${[3,4,8,9,14,23,25,31].map((v,i)=>`
+      <rect x="${30+i*40}" y="60" width="34" height="28" rx="4" fill="#E6F1FB" stroke="#B5D4F4" stroke-width="0.5"/>
+      <text x="${47+i*40}" y="79" text-anchor="middle" font-size="12" font-weight="500" fill="#185FA5">${v}</text>`).join('')}
+    <text x="5" y="108" font-size="10" fill="#639922">sum(2,5) = pfx[5] - pfx[1] = 23 - 3 = 20 ✓</text>
+  </svg>
+</div>`,
+    code: `<div class="code-block"><span class="cm">// Prefix sum — range queries</span>
+<span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+vector&lt;<span class="kw">int</span>&gt; <span class="fn">buildPrefix</span>(vector&lt;<span class="kw">int</span>&gt;&amp; a) {
+    <span class="kw">int</span> n = a.size();
+    vector&lt;<span class="kw">int</span>&gt; p(n+<span class="nm">1</span>, <span class="nm">0</span>);
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; n; i++)
+        p[i+<span class="nm">1</span>] = p[i] + a[i];
+    <span class="kw">return</span> p;
+}
+
+<span class="cm">// Query sum in range [l, r] (0-indexed) — O(1)</span>
+<span class="kw">int</span> <span class="fn">rangeSum</span>(vector&lt;<span class="kw">int</span>&gt;&amp; p, <span class="kw">int</span> l, <span class="kw">int</span> r) {
+    <span class="kw">return</span> p[r+<span class="nm">1</span>] - p[l];
+}
+
+<span class="cm">// 2D prefix sum for matrix queries</span>
+<span class="kw">void</span> <span class="fn">build2D</span>(vector&lt;vector&lt;<span class="kw">int</span>&gt;&gt;&amp; mat,
+            vector&lt;vector&lt;<span class="kw">int</span>&gt;&gt;&amp; p) {
+    <span class="kw">int</span> r=mat.size(), c=mat[<span class="nm">0</span>].size();
+    <span class="kw">for</span>(<span class="kw">int</span> i=<span class="nm">1</span>;i&lt;=r;i++)
+      <span class="kw">for</span>(<span class="kw">int</span> j=<span class="nm">1</span>;j&lt;=c;j++)
+        p[i][j]=mat[i-<span class="nm">1</span>][j-<span class="nm">1</span>]+p[i-<span class="nm">1</span>][j]
+               +p[i][j-<span class="nm">1</span>]-p[i-<span class="nm">1</span>][j-<span class="nm">1</span>];
+}</div>`,
+    lc: [["Easy","303","Range Sum Query - Immutable"],["Medium","304","Range Sum Query 2D"],["Medium","560","Subarray Sum Equals K"],["Medium","1248","Count Nice Subarrays"]]
+  },
+  {
+    id: 6, name: "Sliding Window", icon: "🪟", color: "#0F6E56",
+    sub: "Variable & fixed window patterns",
+    concept: `<div class="concept-text">Sliding window avoids nested loops for subarray problems. Maintain a <code>left</code> and <code>right</code> pointer; expand right, shrink left when invalid. Turns O(n²) → O(n).</div>
+<div class="viz-box">
+  <div class="viz-title">Window sliding — find max sum of size 3</div>
+  <div class="window-viz" id="winViz"></div>
+</div>
+<div class="sim-row">
+  <button class="sim-btn primary" onclick="slideWindow()">Slide window</button>
+  <button class="sim-btn" onclick="resetWin()">Reset</button>
+  <span class="sim-step-info" id="winInfo">k=3 window</span>
+</div>`,
+    code: `<div class="code-block"><span class="cm">// Sliding window patterns</span>
+<span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// Fixed window — max sum of size k</span>
+<span class="kw">int</span> <span class="fn">maxSumK</span>(vector&lt;<span class="kw">int</span>&gt;&amp; a, <span class="kw">int</span> k) {
+    <span class="kw">int</span> cur = <span class="nm">0</span>, best = INT_MIN;
+    <span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; a.size(); i++) {
+        cur += a[i];
+        <span class="kw">if</span> (i &gt;= k) cur -= a[i-k];
+        <span class="kw">if</span> (i &gt;= k-<span class="nm">1</span>) best = max(best, cur);
+    }
+    <span class="kw">return</span> best;
+}
+
+<span class="cm">// Variable window — longest subarray ≤ target</span>
+<span class="kw">int</span> <span class="fn">longestValid</span>(vector&lt;<span class="kw">int</span>&gt;&amp; a, <span class="kw">int</span> target) {
+    <span class="kw">int</span> l=<span class="nm">0</span>, sum=<span class="nm">0</span>, best=<span class="nm">0</span>;
+    <span class="kw">for</span> (<span class="kw">int</span> r=<span class="nm">0</span>; r&lt;a.size(); r++) {
+        sum += a[r];
+        <span class="kw">while</span>(sum &gt; target) sum -= a[l++];
+        best = max(best, r-l+<span class="nm">1</span>);
+    }
+    <span class="kw">return</span> best;
+}</div>`,
+    lc: [["Easy","643","Maximum Average Subarray I"],["Medium","3","Longest Substring Without Repeating Characters"],["Medium","424","Longest Repeating Character Replacement"],["Hard","76","Minimum Window Substring"]]
+  },
+  {
+    id: 7, name: "Two Pointers", icon: "👆👆", color: "#993C1D",
+    sub: "Left-right / fast-slow pointer patterns",
+    concept: `<div class="concept-text">Two pointers solve many array/string problems in O(n). Common patterns: <code>left+right</code> approaching middle (pair sum), and <code>slow+fast</code> (Floyd's cycle detection in linked lists).</div>
+<div class="viz-box">
+  <div class="viz-title">Two pointers — find pair summing to target (9)</div>
+  <div style="display:flex;gap:4px;align-items:flex-end;flex-wrap:wrap;" id="tpViz"></div>
+</div>
+<div class="sim-row">
+  <button class="sim-btn primary" onclick="runTP()">Step</button>
+  <button class="sim-btn" onclick="resetTP()">Reset</button>
+  <span class="sim-step-info" id="tpInfo">arr is sorted</span>
+</div>`,
+    code: `<div class="code-block"><span class="cm">// Two pointer patterns</span>
+<span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// Pair sum in sorted array — O(n)</span>
+pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt; <span class="fn">twoSum</span>(vector&lt;<span class="kw">int</span>&gt;&amp; a, <span class="kw">int</span> t) {
+    <span class="kw">int</span> l=<span class="nm">0</span>, r=a.size()-<span class="nm">1</span>;
+    <span class="kw">while</span>(l&lt;r){
+        <span class="kw">int</span> s=a[l]+a[r];
+        <span class="kw">if</span>(s==t) <span class="kw">return</span> {l,r};
+        <span class="kw">if</span>(s&lt;t) l++; <span class="kw">else</span> r--;
+    }
+    <span class="kw">return</span> {-<span class="nm">1</span>,-<span class="nm">1</span>};
+}
+
+<span class="cm">// Remove duplicates in-place — O(n)</span>
+<span class="kw">int</span> <span class="fn">removeDup</span>(vector&lt;<span class="kw">int</span>&gt;&amp; a) {
+    <span class="kw">int</span> slow = <span class="nm">0</span>;
+    <span class="kw">for</span>(<span class="kw">int</span> fast=<span class="nm">1</span>; fast&lt;a.size(); fast++)
+        <span class="kw">if</span>(a[fast]!=a[slow]) a[++slow]=a[fast];
+    <span class="kw">return</span> slow+<span class="nm">1</span>;
+}
+
+<span class="cm">// Floyd's cycle — fast/slow ptrs</span>
+<span class="kw">bool</span> <span class="fn">hasCycle</span>(ListNode* head) {
+    <span class="kw">auto</span> s=head, f=head;
+    <span class="kw">while</span>(f&amp;&amp;f-&gt;next){
+        s=s-&gt;next; f=f-&gt;next-&gt;next;
+        <span class="kw">if</span>(s==f) <span class="kw">return true</span>;
+    }
+    <span class="kw">return false</span>;
+}</div>`,
+    lc: [["Easy","167","Two Sum II - Sorted"],["Easy","26","Remove Duplicates"],["Medium","15","3Sum"],["Medium","11","Container With Most Water"]]
+  },
+  {
+    id: 8, name: "Hashing (Map/Set)", icon: "🗺️", color: "#185FA5",
+    sub: "unordered_map, unordered_set — O(1) lookups",
+    concept: `<div class="concept-text">Hash maps and sets give O(1) average lookup, insert, delete. C++ provides <code>unordered_map</code> and <code>unordered_set</code>. Perfect for frequency counts, seen-before checks, and anagram detection.</div>
+<div class="viz-box">
+  <div class="viz-title">Hash map — character frequency of "abracadabra"</div>
+  <div class="hash-viz" id="hashViz">
+    <div class="hash-key">a</div><div class="hash-val">5 occurrences</div>
+    <div class="hash-key">b</div><div class="hash-val">2 occurrences</div>
+    <div class="hash-key">r</div><div class="hash-val">2 occurrences</div>
+    <div class="hash-key">c</div><div class="hash-val">1 occurrence</div>
+    <div class="hash-key">d</div><div class="hash-val">1 occurrence</div>
+  </div>
+</div>`,
+    code: `<div class="code-block"><span class="cm">// Hashing in C++</span>
+<span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// Frequency count</span>
+<span class="kw">void</span> <span class="fn">freq</span>(string s) {
+    unordered_map&lt;<span class="kw">char</span>,<span class="kw">int</span>&gt; mp;
+    <span class="kw">for</span> (<span class="kw">char</span> c : s) mp[c]++;
+    <span class="kw">for</span> (<span class="kw">auto</span>&amp; [k,v] : mp)
+        cout &lt;&lt; k &lt;&lt; <span class="st">": "</span> &lt;&lt; v &lt;&lt; <span class="st">"\n"</span>;
+}
+
+<span class="cm">// Two sum with hash — O(n)</span>
+vector&lt;<span class="kw">int</span>&gt; <span class="fn">twoSum</span>(vector&lt;<span class="kw">int</span>&gt;&amp; a, <span class="kw">int</span> t) {
+    unordered_map&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt; seen;
+    <span class="kw">for</span>(<span class="kw">int</span> i=<span class="nm">0</span>;i&lt;a.size();i++){
+        <span class="kw">int</span> need=t-a[i];
+        <span class="kw">if</span>(seen.count(need)) <span class="kw">return</span> {seen[need],i};
+        seen[a[i]]=i;
+    }
+    <span class="kw">return</span> {};
+}
+
+<span class="cm">// Anagram check with hash</span>
+<span class="kw">bool</span> <span class="fn">isAnagram</span>(string s, string t) {
+    unordered_map&lt;<span class="kw">char</span>,<span class="kw">int</span>&gt; m;
+    <span class="kw">for</span>(<span class="kw">char</span> c:s) m[c]++;
+    <span class="kw">for</span>(<span class="kw">char</span> c:t) m[c]--;
+    <span class="kw">for</span>(<span class="kw">auto</span>&amp;p:m) <span class="kw">if</span>(p.second!=<span class="nm">0</span>) <span class="kw">return false</span>;
+    <span class="kw">return true</span>;
+}</div>`,
+    lc: [["Easy","1","Two Sum"],["Easy","242","Valid Anagram"],["Medium","49","Group Anagrams"],["Medium","128","Longest Consecutive Sequence"]]
+  },
+  {
+    id: 9, name: "Binary Search", icon: "🎯", color: "#854F0B",
+    sub: "Search space reduction, answer binary search",
+    concept: `<div class="concept-text">Binary search works on any <code>monotonic</code> condition — not just sorted arrays! "Binary search on answer" is a powerful technique: define a check function and binary search over the feasible range.</div>
+<div class="viz-box">
+  <div class="viz-title">Binary search on answer — minimum capacity</div>
+  <svg width="100%" height="80" viewBox="0 0 360 80">
+    <rect x="10" y="20" width="340" height="20" rx="4" fill="#F1EFE8" stroke="#D3D1C7" stroke-width="0.5"/>
+    <rect x="10" y="20" width="200" height="20" rx="4" fill="#FAEEDA" stroke="#FAC775" stroke-width="0.5"/>
+    <text x="110" y="35" text-anchor="middle" font-size="10" fill="#854F0B">infeasible range</text>
+    <rect x="210" y="20" width="140" height="20" rx="4" fill="#EAF3DE" stroke="#C0DD97" stroke-width="0.5"/>
+    <text x="280" y="35" text-anchor="middle" font-size="10" fill="#3B6D11">feasible range</text>
+    <line x1="210" y1="15" x2="210" y2="50" stroke="#639922" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <text x="210" y="62" text-anchor="middle" font-size="11" font-weight="500" fill="#3B6D11">answer boundary</text>
+    <text x="110" y="72" text-anchor="middle" font-size="10" fill="#854F0B">can't ship in time</text>
+    <text x="280" y="72" text-anchor="middle" font-size="10" fill="#3B6D11">can ship in time ✓</text>
+  </svg>
+</div>`,
+    code: `<div class="code-block"><span class="cm">// Binary search on answer</span>
+<span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// LC 1011 — min ship capacity in D days</span>
+<span class="kw">bool</span> <span class="fn">canShip</span>(vector&lt;<span class="kw">int</span>&gt;&amp; w, <span class="kw">int</span> cap, <span class="kw">int</span> D) {
+    <span class="kw">int</span> days=<span class="nm">1</span>, cur=<span class="nm">0</span>;
+    <span class="kw">for</span>(<span class="kw">int</span> x:w){
+        <span class="kw">if</span>(cur+x&gt;cap){ days++; cur=<span class="nm">0</span>; }
+        cur+=x;
+    }
+    <span class="kw">return</span> days&lt;=D;
+}
+
+<span class="kw">int</span> <span class="fn">minCapacity</span>(vector&lt;<span class="kw">int</span>&gt;&amp; w, <span class="kw">int</span> D) {
+    <span class="kw">int</span> lo=*max_element(w.begin(),w.end());
+    <span class="kw">int</span> hi=accumulate(w.begin(),w.end(),<span class="nm">0</span>);
+    <span class="kw">while</span>(lo&lt;hi){
+        <span class="kw">int</span> mid=lo+(hi-lo)/<span class="nm">2</span>;
+        <span class="kw">if</span>(<span class="fn">canShip</span>(w,mid,D)) hi=mid;
+        <span class="kw">else</span> lo=mid+<span class="nm">1</span>;
+    }
+    <span class="kw">return</span> lo;
+}</div>`,
+    lc: [["Easy","704","Binary Search"],["Medium","1011","Capacity to Ship in D Days"],["Medium","875","Koko Eating Bananas"],["Hard","410","Split Array Largest Sum"]]
+  },
+  {
+    id: 10, name: "Stack", icon: "📚", color: "#534AB7",
+    sub: "LIFO — monotonic stack, expression eval",
+    concept: `<div class="concept-text">Stacks follow LIFO order. Uses: matching brackets, expression evaluation, <code>next greater element</code>, and undo/redo systems. The <code>monotonic stack</code> solves NGE in O(n).</div>
+<div class="viz-box">
+  <div class="viz-title">Stack operations — push & pop</div>
+  <div style="display:flex;gap:20px;align-items:flex-end;">
+    <div>
+      <div class="stack-viz" id="stackViz"><div class="stack-base">─── bottom ───</div></div>
+    </div>
+    <div style="flex:1">
+      <div class="sim-row" style="flex-wrap:wrap;gap:6px;margin-bottom:0.5rem;">
+        <button class="sim-btn primary" onclick="stackPush()">Push</button>
+        <button class="sim-btn" onclick="stackPop()">Pop</button>
+        <button class="sim-btn" onclick="resetStack()">Clear</button>
+      </div>
+      <div class="sim-step-info" id="stackInfo" style="font-size:13px;">Stack is empty</div>
+    </div>
+  </div>
+</div>`,
+    code: `<div class="code-block"><span class="cm">// Stack in C++</span>
+<span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// Valid parentheses — LC 20</span>
+<span class="kw">bool</span> <span class="fn">isValid</span>(string s) {
+    stack&lt;<span class="kw">char</span>&gt; st;
+    <span class="kw">for</span>(<span class="kw">char</span> c:s){
+        <span class="kw">if</span>(c==<span class="st">'('</span>||c==<span class="st">'['</span>||c==<span class="st">'{'</span>) st.push(c);
+        <span class="kw">else</span>{
+            <span class="kw">if</span>(st.empty()) <span class="kw">return false</span>;
+            <span class="kw">char</span> top=st.top(); st.pop();
+            <span class="kw">if</span>(c==<span class="st">')'</span>&amp;&amp;top!=<span class="st">'('</span>) <span class="kw">return false</span>;
+            <span class="kw">if</span>(c==<span class="st">']'</span>&amp;&amp;top!=<span class="st">'['</span>) <span class="kw">return false</span>;
+            <span class="kw">if</span>(c==<span class="st">'}'</span>&amp;&amp;top!=<span class="st">'{'</span>) <span class="kw">return false</span>;
+        }
+    }
+    <span class="kw">return</span> st.empty();
+}
+
+<span class="cm">// Next greater element — monotonic stack O(n)</span>
+vector&lt;<span class="kw">int</span>&gt; <span class="fn">nextGreater</span>(vector&lt;<span class="kw">int</span>&gt;&amp; a) {
+    <span class="kw">int</span> n=a.size();
+    vector&lt;<span class="kw">int</span>&gt; res(n,-<span class="nm">1</span>);
+    stack&lt;<span class="kw">int</span>&gt; st;
+    <span class="kw">for</span>(<span class="kw">int</span> i=<span class="nm">0</span>;i&lt;n;i++){
+        <span class="kw">while</span>(!st.empty()&amp;&amp;a[st.top()]&lt;a[i])
+            { res[st.top()]=a[i]; st.pop(); }
+        st.push(i);
+    }
+    <span class="kw">return</span> res;
+}</div>`,
+    lc: [["Easy","20","Valid Parentheses"],["Medium","496","Next Greater Element I"],["Medium","84","Largest Rectangle in Histogram"],["Hard","42","Trapping Rain Water"]]
+  },
+  {
+    id: 11, name: "Monotonic Stack", icon: "📉", color: "#993C1D",
+    sub: "Next greater/smaller, span problems",
+    concept: `<div class="concept-text">A monotonic stack maintains elements in increasing or decreasing order. When you push a new element and pop elements that violate the order, those popped elements have their <code>next greater/smaller</code> element found.</div>
+<div class="viz-box">
+  <div class="viz-title">Next greater element — array [2,1,5,3,7]</div>
+  <svg width="100%" height="100" viewBox="0 0 360 100">
+    ${[2,1,5,3,7].map((v,i)=>{const nge=[5,5,7,7,-1][i]; return `
+      <rect x="${15+i*68}" y="15" width="52" height="34" rx="5" fill="#FAECE7" stroke="#F5C4B3" stroke-width="0.5"/>
+      <text x="${41+i*68}" y="37" text-anchor="middle" font-size="16" font-weight="500" fill="#993C1D">${v}</text>
+      <text x="${41+i*68}" y="62" text-anchor="middle" font-size="10" fill="#6c7086">NGE:</text>
+      <text x="${41+i*68}" y="78" text-anchor="middle" font-size="13" font-weight="500" fill="${nge===-1?'#B4B2A9':'#3B6D11'}">${nge===-1?'–':nge}</text>`;}).join('')}
+  </svg>
+</div>`,
+    code: `<div class="code-block"><span class="cm">// Monotonic stack patterns</span>
+<span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// Trapping Rain Water — O(n)</span>
+<span class="kw">int</span> <span class="fn">trap</span>(vector&lt;<span class="kw">int</span>&gt;&amp; h) {
+    stack&lt;<span class="kw">int</span>&gt; st;
+    <span class="kw">int</span> water = <span class="nm">0</span>;
+    <span class="kw">for</span>(<span class="kw">int</span> i=<span class="nm">0</span>; i&lt;h.size(); i++){
+        <span class="kw">while</span>(!st.empty() &amp;&amp; h[i]&gt;h[st.top()]){
+            <span class="kw">int</span> bot=st.top(); st.pop();
+            <span class="kw">if</span>(st.empty()) <span class="kw">break</span>;
+            <span class="kw">int</span> width=i-st.top()-<span class="nm">1</span>;
+            <span class="kw">int</span> ht=min(h[i],h[st.top()])-h[bot];
+            water+=width*ht;
+        }
+        st.push(i);
+    }
+    <span class="kw">return</span> water;
+}
+
+<span class="cm">// Largest rectangle histogram</span>
+<span class="kw">int</span> <span class="fn">largestRect</span>(vector&lt;<span class="kw">int</span>&gt;&amp; h) {
+    stack&lt;<span class="kw">int</span>&gt; st; <span class="kw">int</span> best=<span class="nm">0</span>; h.push_back(<span class="nm">0</span>);
+    <span class="kw">for</span>(<span class="kw">int</span> i=<span class="nm">0</span>;i&lt;h.size();i++){
+        <span class="kw">while</span>(!st.empty()&amp;&amp;h[st.top()]&gt;h[i]){
+            <span class="kw">int</span> t=st.top(); st.pop();
+            <span class="kw">int</span> w=st.empty()?i:i-st.top()-<span class="nm">1</span>;
+            best=max(best,h[t]*w);
+        }
+        st.push(i);
+    }
+    <span class="kw">return</span> best;
+}</div>`,
+    lc: [["Medium","739","Daily Temperatures"],["Medium","496","Next Greater Element I"],["Hard","84","Largest Rectangle in Histogram"],["Hard","42","Trapping Rain Water"]]
+  },
+  {
+    id: 12, name: "Priority Queue (Heap)", icon: "🏔️", color: "#3C3489",
+    sub: "Min/max heap, top-K, Dijkstra",
+    concept: `<div class="concept-text">A heap is a complete binary tree where every parent ≥ (max-heap) or ≤ (min-heap) its children. C++ <code>priority_queue</code> is a max-heap by default. Use <code>greater&lt;int&gt;</code> for min-heap.</div>
+<div class="viz-box">
+  <div class="viz-title">Max-heap — root always holds maximum</div>
+  <div class="heap-tree" id="heapViz">
+    <div class="heap-level"><div class="heap-node root-node">50</div></div>
+    <div class="heap-level"><div class="heap-node">30</div><div class="heap-node">40</div></div>
+    <div class="heap-level"><div class="heap-node">10</div><div class="heap-node">20</div><div class="heap-node">35</div><div class="heap-node">25</div></div>
+  </div>
+</div>
+<div class="sim-row">
+  <button class="sim-btn primary" onclick="heapPush()">Push random</button>
+  <button class="sim-btn" onclick="heapPop()">Pop max</button>
+</div>`,
+    code: `<div class="code-block"><span class="cm">// Priority Queue (Heap) in C++</span>
+<span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// Max-heap (default)</span>
+priority_queue&lt;<span class="kw">int</span>&gt; maxH;
+
+<span class="cm">// Min-heap</span>
+priority_queue&lt;<span class="kw">int</span>,vector&lt;<span class="kw">int</span>&gt;,greater&lt;<span class="kw">int</span>&gt;&gt; minH;
+
+<span class="cm">// Top K frequent elements — O(n log k)</span>
+vector&lt;<span class="kw">int</span>&gt; <span class="fn">topK</span>(vector&lt;<span class="kw">int</span>&gt;&amp; a, <span class="kw">int</span> k){
+    unordered_map&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt; cnt;
+    <span class="kw">for</span>(<span class="kw">int</span> x:a) cnt[x]++;
+    priority_queue&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;,
+        vector&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;&gt;,
+        greater&lt;pair&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt;&gt;&gt; pq;
+    <span class="kw">for</span>(<span class="kw">auto</span>&amp;[val,freq]:cnt){
+        pq.push({freq,val});
+        <span class="kw">if</span>(pq.size()&gt;k) pq.pop();
+    }
+    vector&lt;<span class="kw">int</span>&gt; res;
+    <span class="kw">while</span>(!pq.empty()){ res.push_back(pq.top().second); pq.pop(); }
+    <span class="kw">return</span> res;
+}</div>`,
+    lc: [["Easy","703","Kth Largest Element in a Stream"],["Medium","347","Top K Frequent Elements"],["Medium","215","Kth Largest Element in Array"],["Hard","295","Find Median from Data Stream"]]
+  },
+  {
+    id: 13, name: "Bit Manipulation", icon: "💡", color: "#185FA5",
+    sub: "AND, OR, XOR, shifts — O(1) tricks",
+    concept: `<div class="concept-text">Bit manipulation exploits the binary representation for O(1) operations: check if power of 2, count set bits, XOR tricks for finding unique elements.</div>
+<div class="viz-box">
+  <div class="viz-title">XOR trick — n = 13 (find bit patterns)</div>
+  <div style="margin-bottom:8px;">
+    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;font-family:var(--font-mono);">n = 13</div>
+    <div class="bit-row">
+      ${[0,0,0,0,1,1,0,1].map((b,i)=>`<div class="bit ${b?'bit-1':'bit-0'}">${b}</div>`).join('')}
+      <span class="bit-label">= 13</span>
+    </div>
+  </div>
+  <div>
+    <div style="font-size:11px;color:var(--text-muted);margin-bottom:4px;font-family:var(--font-mono);">n & (n-1) = 12 (clears lowest set bit)</div>
+    <div class="bit-row">
+      ${[0,0,0,0,1,1,0,0].map((b,i)=>`<div class="bit ${b?'bit-1':'bit-0'}">${b}</div>`).join('')}
+      <span class="bit-label">= 12</span>
+    </div>
+  </div>
+</div>`,
+    code: `<div class="code-block"><span class="cm">// Bit manipulation tricks</span>
+<span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// Power of 2 check — O(1)</span>
+<span class="kw">bool</span> <span class="fn">isPow2</span>(<span class="kw">int</span> n) { <span class="kw">return</span> n &gt; <span class="nm">0</span> &amp;&amp; !(n &amp; (n-<span class="nm">1</span>)); }
+
+<span class="cm">// Count set bits — Brian Kernighan</span>
+<span class="kw">int</span> <span class="fn">popcount</span>(<span class="kw">int</span> n) {
+    <span class="kw">int</span> cnt = <span class="nm">0</span>;
+    <span class="kw">while</span>(n) { n &amp;= n-<span class="nm">1</span>; cnt++; }
+    <span class="kw">return</span> cnt;
+}
+
+<span class="cm">// Single number — XOR (all pairs cancel)</span>
+<span class="kw">int</span> <span class="fn">singleNum</span>(vector&lt;<span class="kw">int</span>&gt;&amp; a) {
+    <span class="kw">int</span> res = <span class="nm">0</span>;
+    <span class="kw">for</span>(<span class="kw">int</span> x : a) res ^= x;
+    <span class="kw">return</span> res;
+}
+
+<span class="cm">// Common bit tricks</span>
+<span class="kw">int</span> n = <span class="nm">13</span>;
+n &amp; <span class="nm">1</span>;        <span class="cm">// check odd/even</span>
+n &gt;&gt; <span class="nm">1</span>;       <span class="cm">// divide by 2</span>
+n &lt;&lt; <span class="nm">1</span>;       <span class="cm">// multiply by 2</span>
+n | (<span class="nm">1</span>&lt;&lt;k);   <span class="cm">// set k-th bit</span>
+n &amp; ~(<span class="nm">1</span>&lt;&lt;k); <span class="cm">// clear k-th bit</span>
+(n&gt;&gt;k) &amp; <span class="nm">1</span>;  <span class="cm">// get k-th bit</span></div>`,
+    lc: [["Easy","136","Single Number"],["Easy","191","Number of 1 Bits"],["Medium","260","Single Number III"],["Medium","338","Counting Bits"]]
+  },
+  {
+    id: 14, name: "Recursion (Basics)", icon: "🔁", color: "#0F6E56",
+    sub: "Base case, call stack, memoization intro",
+    concept: `<div class="concept-text">Recursion solves a problem by breaking it into smaller instances of itself. Two key parts: <code>base case</code> (stop condition) and <code>recursive case</code>. The call stack stores each frame.</div>
+<div class="viz-box">
+  <div class="viz-title">Fibonacci call tree — fib(4)</div>
+  <svg width="100%" height="130" viewBox="0 0 360 130">
+    <line x1="180" y1="22" x2="120" y2="52" stroke="#9FE1CB" stroke-width="0.5"/>
+    <line x1="180" y1="22" x2="240" y2="52" stroke="#9FE1CB" stroke-width="0.5"/>
+    <line x1="120" y1="72" x2="80" y2="102" stroke="#9FE1CB" stroke-width="0.5"/>
+    <line x1="120" y1="72" x2="160" y2="102" stroke="#9FE1CB" stroke-width="0.5"/>
+    <line x1="240" y1="72" x2="210" y2="102" stroke="#9FE1CB" stroke-width="0.5"/>
+    <line x1="240" y1="72" x2="270" y2="102" stroke="#9FE1CB" stroke-width="0.5"/>
+    ${[
+      [180,12,"fib(4)","#085041","#E1F5EE","#9FE1CB"],
+      [120,42,"fib(3)","#0F6E56","#E1F5EE","#9FE1CB"],
+      [240,42,"fib(2)","#0F6E56","#E1F5EE","#9FE1CB"],
+      [80,92,"fib(2)","#1D9E75","#E1F5EE","#9FE1CB"],
+      [160,92,"fib(1)=1","#5DCAA5","#f0faf6","#9FE1CB"],
+      [210,92,"fib(1)=1","#5DCAA5","#f0faf6","#9FE1CB"],
+      [270,92,"fib(0)=0","#5DCAA5","#f0faf6","#9FE1CB"],
+    ].map(([x,y,label,tc,bg,bc])=>
+      `<rect x="${x-30}" y="${y}" width="60" height="20" rx="4" fill="${bg}" stroke="${bc}" stroke-width="0.5"/>
+       <text x="${x}" y="${y+14}" text-anchor="middle" font-size="10" fill="${tc}">${label}</text>`
+    ).join('')}
+  </svg>
+</div>`,
+    code: `<div class="code-block"><span class="cm">// Recursion in C++</span>
+<span class="kw">#include</span> <span class="st">&lt;bits/stdc++.h&gt;</span>
+<span class="kw">using namespace</span> std;
+
+<span class="cm">// Fibonacci — naive O(2^n)</span>
+<span class="kw">int</span> <span class="fn">fib</span>(<span class="kw">int</span> n) {
+    <span class="kw">if</span> (n &lt;= <span class="nm">1</span>) <span class="kw">return</span> n;      <span class="cm">// base case</span>
+    <span class="kw">return</span> <span class="fn">fib</span>(n-<span class="nm">1</span>) + <span class="fn">fib</span>(n-<span class="nm">2</span>); <span class="cm">// recursive</span>
+}
+
+<span class="cm">// With memoization — O(n)</span>
+unordered_map&lt;<span class="kw">int</span>,<span class="kw">int</span>&gt; memo;
+<span class="kw">int</span> <span class="fn">fibMemo</span>(<span class="kw">int</span> n) {
+    <span class="kw">if</span> (n &lt;= <span class="nm">1</span>) <span class="kw">return</span> n;
+    <span class="kw">if</span> (memo.count(n)) <span class="kw">return</span> memo[n];
+    <span class="kw">return</span> memo[n] = <span class="fn">fibMemo</span>(n-<span class="nm">1</span>) + <span class="fn">fibMemo</span>(n-<span class="nm">2</span>);
+}
+
+<span class="cm">// Permutations via recursion</span>
+<span class="kw">void</span> <span class="fn">perms</span>(string s, <span class="kw">int</span> l, vector&lt;string&gt;&amp; res) {
+    <span class="kw">if</span>(l==s.size()){ res.push_back(s); <span class="kw">return</span>; }
+    <span class="kw">for</span>(<span class="kw">int</span> i=l;i&lt;s.size();i++){
+        swap(s[l],s[i]);
+        <span class="fn">perms</span>(s,l+<span class="nm">1</span>,res);
+        swap(s[l],s[i]); <span class="cm">// backtrack</span>
+    }
+}</div>`,
+    lc: [["Easy","509","Fibonacci Number"],["Easy","344","Reverse String"],["Medium","46","Permutations"],["Medium","78","Subsets"]]
+  }
+];
+
+let current = 0;
+let done = new Set();
+let activeTab = 'concept';
+
+function renderTopics() {
+  const grid = document.getElementById('topicGrid');
+  grid.innerHTML = topics.map(t => `
+    <div class="topic-pill ${current===t.id?'active':''} ${done.has(t.id)?'done':''}" onclick="loadTopic(${t.id})">
+      <div class="dot"></div>
+      <span>${t.name}</span>
+      <span class="done-mark">✓</span>
+    </div>`).join('');
+}
+
+function loadTopic(id) {
+  current = id;
+  const t = topics[id];
+  document.getElementById('panelIcon').innerHTML = `<span style="font-size:20px">${t.icon}</span>`;
+  document.getElementById('panelIcon').style.background = t.color+'20';
+  document.getElementById('panelTitle').textContent = t.name;
+  document.getElementById('panelSub').textContent = t.sub;
+  document.getElementById('tab-concept').innerHTML = t.concept;
+  document.getElementById('tab-code').innerHTML = t.code;
+  document.getElementById('tab-leetcode').innerHTML = `
+    <div style="margin-bottom:0.75rem;font-size:13px;color:var(--text-secondary)">Recommended problems to practice this topic:</div>
+    <div class="lc-problems">${t.lc.map(([diff,num,name])=>`
+      <div class="lc-card">
+        <span class="lc-num">#${num}</span>
+        <span class="lc-name">${name}</span>
+        <span class="lc-badge ${diff.toLowerCase()}">${diff}</span>
+        <span class="lc-link" onclick="openLink('https://leetcode.com/problems/${name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}')" >→ LC</span>
+      </div>`).join('')}
+    </div>`;
+  document.getElementById('prevBtn').disabled = id === 0;
+  document.getElementById('nextBtn').disabled = id === topics.length - 1;
+  const btn = document.getElementById('markBtn');
+  btn.textContent = done.has(id) ? '✓ Completed' : 'Mark as done';
+  btn.className = done.has(id) ? 'mark-done marked' : 'mark-done';
+  switchTab(activeTab);
+  renderTopics();
+  initSims();
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach((t,i)=>{t.classList.toggle('active',['concept','code','leetcode'][i]===tab);});
+  document.querySelectorAll('.concept-section').forEach((s,i)=>{s.classList.toggle('active',['tab-concept','tab-code','tab-leetcode'][i]==='tab-'+tab);});
+}
+
+function navigate(dir) {
+  if(current+dir>=0 && current+dir<topics.length) loadTopic(current+dir);
+}
+
+function markDone() {
+  if(done.has(current)) done.delete(current);
+  else done.add(current);
+  const cnt = done.size;
+  document.getElementById('prog-text').textContent = `${cnt} / ${topics.length} topics`;
+  document.getElementById('prog-fill').style.width = Math.round(cnt/topics.length*100)+'%';
+  loadTopic(current);
+}
+
+// --- Simulations ---
+const arrData = [-2,1,-3,4,-1,2,1,-5,4];
+let arrStep = -1, bsData = [2,7,13,22,31,47,55,68], bsStep = -1, bsLo = 0, bsHi = 7;
+let winData = [1,3,2,6,4,8,5], winStep = 0;
+let tpData = [1,4,6,7,9,15,18], tpL = 0, tpR = 6, tpTarget = 9;
+let stackItems = [], stackCounter = 1;
+
+function initSims() {
+  setTimeout(()=>{
+    if(document.getElementById('arrViz')) renderArr();
+    if(document.getElementById('bsViz')) renderBS();
+    if(document.getElementById('winViz')) renderWin();
+    if(document.getElementById('tpViz')) renderTP_();
+    if(document.getElementById('stackViz') && stackItems.length===0) {
+      document.getElementById('stackInfo').textContent = 'Stack is empty';
+    }
+  }, 50);
+}
+
+function renderArr() {
+  const el = document.getElementById('arrViz'); if(!el) return;
+  el.innerHTML = arrData.map((v,i)=>`
+    <div class="array-cell">
+      <div class="cell-val" id="ac${i}">${v}</div>
+      <div class="cell-idx">${i}</div>
+    </div>`).join('');
+}
+
+function simKadane() {
+  const el = document.getElementById('arrInfo'); if(!el) return;
+  renderArr();
+  let cur=arrData[0], best=arrData[0], bestL=0, bestR=0, curL=0;
+  let steps=[];
+  for(let i=1;i<arrData.length;i++){
+    if(arrData[i]>cur+arrData[i]){cur=arrData[i];curL=i;}
+    else cur+=arrData[i];
+    if(cur>best){best=cur;bestL=curL;bestR=i;}
+    steps.push({l:bestL,r:bestR,best});
+  }
+  let s=0;
+  const run=()=>{
+    if(s>=steps.length){el.textContent=`Max sum = ${best} (indices ${bestL}–${bestR})`;return;}
+    document.querySelectorAll('.cell-val').forEach(c=>c.classList.remove('highlight','found'));
+    for(let i=steps[s].l;i<=steps[s].r;i++) document.getElementById('ac'+i)?.classList.add('highlight');
+    el.textContent=`Window [${steps[s].l},${steps[s].r}] sum=${steps[s].best}`;
+    s++; setTimeout(run,500);
+  };
+  run();
+}
+function resetArr(){renderArr();const el=document.getElementById('arrInfo');if(el)el.textContent='Click to explore max subarray';}
+
+function renderBS() {
+  const el = document.getElementById('bsViz'); if(!el) return;
+  bsLo=0;bsHi=7;bsStep=-1;
+  el.innerHTML = bsData.map((v,i)=>`
+    <div class="array-cell">
+      <div class="cell-val" id="bc${i}">${v}</div>
+      <div class="cell-idx">${i}</div>
+    </div>`).join('');
+}
+function runBS() {
+  if(!document.getElementById('bsViz')) return;
+  if(bsLo>bsHi){document.getElementById('bsInfo').textContent='Not found!';return;}
+  document.querySelectorAll('#bsViz .cell-val').forEach(c=>c.classList.remove('highlight','found','pivot'));
+  let mid=Math.floor((bsLo+bsHi)/2);
+  document.getElementById('bc'+bsLo)?.classList.add('highlight');
+  document.getElementById('bc'+bsHi)?.classList.add('highlight');
+  document.getElementById('bc'+mid)?.classList.add('pivot');
+  const info=document.getElementById('bsInfo');
+  if(bsData[mid]===47){document.getElementById('bc'+mid).className='cell-val found';info.textContent=`Found 47 at index ${mid}! 🎉`;return;}
+  if(bsData[mid]<47){info.textContent=`mid=${mid}, val=${bsData[mid]} < 47 → search right`;bsLo=mid+1;}
+  else{info.textContent=`mid=${mid}, val=${bsData[mid]} > 47 → search left`;bsHi=mid-1;}
+}
+function resetBS(){renderBS();const el=document.getElementById('bsInfo');if(el)el.textContent='→ step through binary search';}
+
+function renderWin() {
+  const el = document.getElementById('winViz'); if(!el) return;
+  el.innerHTML = winData.map((v,i)=>`
+    <div class="w-cell">
+      <div class="w-val" id="wc${i}">${v}</div>
+      <div class="w-idx">${i}</div>
+    </div>`).join('');
+}
+function slideWindow() {
+  if(!document.getElementById('winViz')) return;
+  document.querySelectorAll('.w-val').forEach(c=>c.classList.remove('in-window'));
+  const l=winStep, r=Math.min(winStep+2, winData.length-1);
+  let sum=0;
+  for(let i=l;i<=r;i++){document.getElementById('wc'+i)?.classList.add('in-window');sum+=winData[i];}
+  document.getElementById('winInfo').textContent=`Window [${l},${r}] sum = ${sum}`;
+  winStep=(winStep+1)%(winData.length-2);
+}
+function resetWin(){winStep=0;renderWin();const el=document.getElementById('winInfo');if(el)el.textContent='k=3 window';}
+
+function renderTP_() {
+  const el = document.getElementById('tpViz'); if(!el) return;
+  tpL=0;tpR=tpData.length-1;
+  el.innerHTML = tpData.map((v,i)=>`
+    <div class="array-cell">
+      <div class="cell-val" id="tp${i}">${v}</div>
+      <div class="cell-idx">${i}</div>
+    </div>`).join('');
+  document.getElementById('tpInfo').textContent=`Find pair summing to ${tpTarget}`;
+}
+function runTP() {
+  if(!document.getElementById('tpViz')) return;
+  document.querySelectorAll('#tpViz .cell-val').forEach(c=>c.classList.remove('highlight','found'));
+  if(tpL>=tpR){document.getElementById('tpInfo').textContent='No pair found';return;}
+  document.getElementById('tp'+tpL)?.classList.add('highlight');
+  document.getElementById('tp'+tpR)?.classList.add('highlight');
+  const s=tpData[tpL]+tpData[tpR], info=document.getElementById('tpInfo');
+  if(s===tpTarget){
+    document.getElementById('tp'+tpL).className='cell-val found';
+    document.getElementById('tp'+tpR).className='cell-val found';
+    info.textContent=`Found! ${tpData[tpL]}+${tpData[tpR]}=${tpTarget} at [${tpL},${tpR}] 🎉`;
+  } else if(s<tpTarget){info.textContent=`${tpData[tpL]}+${tpData[tpR]}=${s} < ${tpTarget} → move left ptr →`;tpL++;}
+  else{info.textContent=`${tpData[tpL]}+${tpData[tpR]}=${s} > ${tpTarget} → move right ptr ←`;tpR--;}
+}
+function resetTP(){renderTP_();}
+
+function stackPush() {
+  const vals=[3,9,1,7,5,12,4,8];
+  const v=vals[Math.floor(Math.random()*vals.length)];
+  stackItems.push(v);
+  renderStackViz();
+  document.getElementById('stackInfo').textContent=`Pushed ${v} → size=${stackItems.length}`;
+}
+function stackPop() {
+  if(!stackItems.length){document.getElementById('stackInfo').textContent='Stack underflow!';return;}
+  const v=stackItems.pop();
+  renderStackViz();
+  document.getElementById('stackInfo').textContent=`Popped ${v} → size=${stackItems.length}`;
+}
+function resetStack(){stackItems=[];renderStackViz();document.getElementById('stackInfo').textContent='Stack is empty';}
+function renderStackViz() {
+  const el=document.getElementById('stackViz');if(!el)return;
+  el.innerHTML='<div class="stack-base">─── bottom ───</div>'+
+    stackItems.map(v=>`<div class="stack-item">${v}</div>`).join('');
+}
+
+function heapPush() {
+  const el=document.getElementById('heapViz');if(!el)return;
+  const v=Math.floor(Math.random()*50)+10;
+  const nodes=el.querySelectorAll('.heap-node:not(.root-node)');
+  const newNode=document.createElement('div');
+  newNode.className='heap-node';newNode.style.opacity='0';newNode.textContent=v;
+  if(nodes.length>0) nodes[Math.floor(Math.random()*nodes.length)].after(newNode);
+  setTimeout(()=>{newNode.style.transition='opacity 0.3s';newNode.style.opacity='1';},50);
+}
+function heapPop() {
+  const el=document.getElementById('heapViz');if(!el)return;
+  const root=el.querySelector('.root-node');if(!root)return;
+  root.style.transition='opacity 0.3s';root.style.opacity='0.2';
+  setTimeout(()=>{
+    const nodes=Array.from(el.querySelectorAll('.heap-node:not(.root-node)'));
+    const maxNode=nodes.reduce((a,b)=>parseInt(b.textContent)>parseInt(a.textContent)?b:a,{textContent:'0'});
+    if(maxNode.textContent!=='0'){root.textContent=maxNode.textContent;maxNode.remove();}
+    root.style.opacity='1';
+  },300);
+}
+
+loadTopic(0);
+</script>
